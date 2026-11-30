@@ -17,7 +17,7 @@ import numpy as np
 
 from knn_mnist.data import load_mnist
 from knn_mnist.distances import no_loops, one_loop, two_loops
-from knn_mnist.knn import accuracy, predict
+from knn_mnist.knn import accuracy, classify
 
 VERSIONS = {"two loops": two_loops, "one loop": one_loop, "no loops": no_loops}
 
@@ -66,15 +66,6 @@ def check_versions_agree(test, train):
     expected = two_loops(test[:10], train[:500])
     assert np.allclose(one_loop(test[:10], train[:500]), expected, rtol=1e-5)
     assert np.allclose(no_loops(test[:10], train[:500]), expected, rtol=1e-4)
-
-
-def classify_all(test, train, y_train, k):
-    """Predict every test image with the no-loop version, in batches."""
-    predictions = []
-    for start in range(0, len(test), BATCH):
-        dists = no_loops(test[start:start + BATCH], train)
-        predictions.append(predict(dists, y_train, k=k))
-    return np.concatenate(predictions)
 
 
 def save_csv(rows, path):
@@ -165,7 +156,7 @@ def main():
     print(f"  no loops is {at['two loops'] / at['no loops']:.0f}× faster than two loops")
 
     print(f"\nClassifying {len(X_test):,} test images with k = {args.k}...")
-    preds = classify_all(X_test, X_train, y_train, args.k)
+    preds = classify(X_test, X_train, y_train, args.k)
     print(f"  accuracy: {accuracy(preds, y_test):.4f}")
 
     print(f"\nSaved {RESULTS_DIR / 'timings.csv'} and {RESULTS_DIR / 'timings.png'}")

@@ -78,7 +78,7 @@ pip install -e ".[dev,bench]"
 
 | Command | What it does | Time |
 |---|---|---|
-| `python knn_all.py` | Classify the test set and print accuracy, by digit too. Self-contained: one file, no package imports. Takes `--k` and `--n-test`. | ~10 s |
+| `knn-mnist` | Classify the test set and print accuracy, by digit too. Takes `--k` and `--n-test`. | ~10 s |
 | `python -m knn_mnist.bench` | Time the three distance versions; writes `results/timings.csv` and `results/timings.png` | a few minutes |
 | `python -m knn_mnist.tune` | Choose k on a validation set, then score it on the test set; writes `results/k_sweep.csv` and `results/k_sweep.png` | about a minute |
 | `pytest` | Run the tests | < 1 s |
@@ -91,7 +91,7 @@ The tests never touch the real data: they build tiny inputs by hand, so they run
 
 - **`test_data.py`**: the IDX parser on hand-built image and label files; rejects a wrong magic number and a truncated file; checks that images load as `float32`, since in `uint8` 3 − 5 wraps round to 254 and would corrupt every distance.
 - **`test_distances.py`**: all three versions on a 3-4-5 triangle, output shape, zero distance from an image to itself (with no `nan` from rounding), and agreement on random images.
-- **`test_knn.py`**: k = 1, majority voting, ties going to the smaller digit, and the accuracy calculation.
+- **`test_knn.py`**: k = 1, majority voting, ties going to the smaller digit, the accuracy calculation, and that classifying in batches gives the same answers as one big grid.
 - **`test_tune.py`**: the k-sweep’s neighbour ordering and voting, and that it matches `predict` for every k from 1 to 9.
 
 ## Layout
@@ -100,10 +100,10 @@ The tests never touch the real data: they build tiny inputs by hand, so they run
 src/knn_mnist/
 ├── data.py        # parse the IDX files into NumPy arrays
 ├── distances.py   # two_loops, one_loop, no_loops
-├── knn.py         # predict and accuracy
+├── knn.py         # predict, classify (in batches), and accuracy
+├── cli.py         # the knn-mnist command
 ├── bench.py       # timing benchmark
 └── tune.py        # choosing k
-knn_all.py         # the whole classifier in one file
 tests/
 figures/           # charts used in this README
 ```

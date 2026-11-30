@@ -40,7 +40,7 @@ def nearest_labels(test, train, y_train, k_max):
     for start in range(0, len(test), BATCH):
         dists = no_loops(test[start:start + BATCH], train)
         # argpartition finds the k_max smallest without sorting all 60,000...
-        idx = np.argpartition(dists, k_max, axis=1)[:, :k_max]
+        idx = np.argpartition(dists, k_max - 1, axis=1)[:, :k_max]
         # ...then only those k_max are sorted, nearest first.
         order = np.argsort(np.take_along_axis(dists, idx, axis=1), axis=1)
         idx = np.take_along_axis(idx, order, axis=1)

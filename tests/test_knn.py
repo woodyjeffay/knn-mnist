@@ -37,3 +37,18 @@ def test_predict_returns_one_integer_per_test_image():
 
 def test_accuracy_is_fraction_correct():
     assert accuracy(np.array([1, 2, 3]), np.array([1, 2, 0])) == pytest.approx(2 / 3)
+
+
+def test_classify_in_batches_matches_one_big_grid(monkeypatch):
+    import knn_mnist.knn as knn
+    from knn_mnist.distances import no_loops
+
+    rng = np.random.default_rng(0)
+    train = rng.random((100, 20)).astype(np.float32)
+    y_train = rng.integers(0, 10, 100)
+    test = rng.random((25, 20)).astype(np.float32)
+
+    monkeypatch.setattr(knn, "BATCH", 10)       # force three batches: 10, 10, 5
+    batched = knn.classify(test, train, y_train, k=3)
+    whole = predict(no_loops(test, train), y_train, k=3)
+    assert batched.tolist() == whole.tolist()
