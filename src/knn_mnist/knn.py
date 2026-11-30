@@ -11,7 +11,7 @@ def predict(dists: np.ndarray, y_train: np.ndarray, k: int = 3) -> np.ndarray:
     for i, row in enumerate(dists):
         nearest = np.argsort(row)[:k]
         labels = y_train[nearest]
-        counts = np.bincount(labels, minlength=10)
+        counts = np.bincount(labels, minlength = 10)
         predictions[i] = counts.argmax()
     return predictions
 

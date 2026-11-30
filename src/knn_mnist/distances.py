@@ -39,23 +39,13 @@ def one_loop(test: np.ndarray, train: np.ndarray) -> np.ndarray:
 
 def no_loops(test: np.ndarray, train: np.ndarray) -> np.ndarray:
     """Compute distances all at once with |a-b|² = |a|² + |b|² - 2a·b."""
+    test_sq = np.sum(test ** 2, axis = 1)[:, None]
+    train_sq = np.sum(train ** 2, axis = 1)[None, :]
 
-    # Squared length of each test image, as a column: (n_test, 1)
-    test_sq = np.sum(test ** 2, axis=1)[:, None]
-    print(test_sq)
-    # Squared length of each training image, as a row: (1, n_train)
-    train_sq = np.sum(train ** 2, axis=1)[None, :]
-    print(train_sq)
-    #[:, None] and [None, :] add a dimension of size 1. That turns a flat list of lengths into a column or a row, so that adding them broadcasts to the full grid, with each cell [i, j] getting test length i plus training length j.
-
-
-    # Dot product of every test image with every training image: (n_test, n_train)
     cross = test @ train.T
-    print(cross)
 
-    # Column + row broadcasts to the full grid; rounding can leave tiny
-    # negatives, so clip at zero before the square root
-    sq_dists = test_sq + train_sq - 2 * cross
+    sq_dists = test_sq + train_sq - (2 * cross)
+
     return np.sqrt(np.maximum(sq_dists, 0))
 
 if __name__ == "__main__":
