@@ -56,8 +56,7 @@ def no_loops(test: np.ndarray, train: np.ndarray) -> np.ndarray:
     # Column + row broadcasts to the full grid; rounding can leave tiny
     # negatives, so clip at zero before the square root
     sq_dists = test_sq + train_sq - 2 * cross
-    print(sq_dists)
-    print(np.sqrt(np.maximum(sq_dists, 0)))
+    return np.sqrt(np.maximum(sq_dists, 0))
 
 if __name__ == "__main__":
     from knn_mnist.data import load_mnist
